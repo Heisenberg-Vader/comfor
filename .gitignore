@@ -224,3 +224,6 @@ media/
 rag_lab/pdfs/
 rag_lab/cache/
 rag_lab/eval/results/
+rag_lab/inspect/
+rag_lab/eval/llm_cache.jsonl
+id_*

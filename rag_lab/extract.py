@@ -1,12 +1,17 @@
 import pymupdf
 import re
 
+from captions import describe_figure
+
 
 LEADER = re.compile(r"(?:\.\s?){8,}") # Matches 8 or more dots, with or 
 # without spaces between them. This is done mainly for header and page number
 MIN_LEADER_LINES = 5
 MIN_TABLE_ROWS = 2
 MIN_TABLE_COLS = 2
+MIN_IMAGE_PIXELS = 50
+MIN_IMAGE_COVERAGES = 0.03
+FIGURE_DPI = 170
 
 
 def is_contents_page(text):
@@ -43,7 +48,7 @@ def text_outside(page, rects):
     return "\n".join(kept)
 
 
-def extract_pages(path):
+def extract_pages(path, captions=True):
     pages = []
     for number, page in enumerate(pymupdf.open(path), 1):
         tables = [
@@ -58,6 +63,26 @@ def extract_pages(path):
         if text and is_contents_page(text):
             continue
         markdown = [table_to_markdown(t) for t in tables]
-        if text or markdown:
-            pages.append({"page": number, "text": text, "tables": markdown})
+        figures = []
+        if captions:
+            for bbox in figure_regions(page):
+                png = page.get_pixmap(clip=bbox, dpi=FIGURE_DPI).tobytes("png")
+                caption = describe_figure(png, context=text)
+                if caption:
+                    figures.append(caption)
+        if text or markdown or figures:
+            pages.append({"page": number, "text": text, "tables": markdown, "figures": figures})
     return pages
+
+
+def figure_regions(page):
+    page_area = page.rect.width * page.rect.height
+    regions = []
+    for info in page.get_image_info():
+        bbox = pymupdf.Rect(info["bbox"]) & page.rect
+        if bbox.is_empty or min(info["width"], info["height"]) < MIN_IMAGE_PIXELS:
+            continue
+        if bbox.width * bbox.height / page_area < MIN_IMAGE_COVERAGES:
+            continue
+        regions.append(bbox)
+    return regions

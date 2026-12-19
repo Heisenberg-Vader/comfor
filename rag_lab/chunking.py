@@ -5,6 +5,7 @@ from tokenizers import Tokenizer
 CHUNK_SIZE = 400
 SEPARATORS = ["\n\n", "\n", "। ", ". ", "? ", "! ", " ", ""]
 TOKENIZER = Tokenizer.from_pretrained("BAAI/bge-m3")
+FIGURE_LABEL = "[Figure description, automatically generated]"
 
 
 def count_tokens(text):
@@ -41,6 +42,8 @@ def chunk_pages(pages, title):
         pieces = [("text", p) for p in SPLITTER.split_text(page["text"])] if page["text"] else []
         for table in page["tables"]:
             pieces += [("table", p) for p in split_table(table)]
+        for figure in page["figures"]:
+            pieces += [("figure", f"{FIGURE_LABEL}\n{figure}")]
         for kind, piece in pieces:
             chunks.append({
                 "text": piece,
