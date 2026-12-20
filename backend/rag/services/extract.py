@@ -31,11 +31,11 @@ def table_to_markdown(table):
     rows = table.extract()
     if table.header.external:
         rows = [table.header.names] + rows
-    width = max(len(rows) for row in rows)
+    width = max(len(row) for row in rows)
     rows = [[clean_cell(c) for c in row] + [""] * (width - len(row)) for row in rows]
     header, *body = rows
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * width]
-    lines += ["| " + " | ".join(row) + " |" for row in rows]
+    lines += ["| " + " | ".join(row) + " |" for row in body]
     return "\n".join(lines)
 
 
@@ -57,7 +57,7 @@ def figure_regions(page):
     regions = []
     for info in page.get_image_info():
         bbox = pymupdf.Rect(info["bbox"]) & page.rect
-        if bbox.is_empty() or min(info["width"], info["height"]) < MIN_IMAGE_PIXELS:
+        if bbox.is_empty or min(info["width"], info["height"]) < MIN_IMAGE_PIXELS:
             continue
         if (bbox.width * bbox.height) / page_area < MIN_IMAGE_COVERAGE:
             continue
