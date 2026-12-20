@@ -146,3 +146,13 @@ SIMPLE_JWT = {
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# RAG Providers
+CLOUDFLARE_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
+CLOUDFLARE_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN", "")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+
+RAG_EMBED_MODEL = "@cf/baai/bge-m3"
+RAG_VISION_MODEL = "@cf/qwen/qwen3.8-27b"
+RAG_LLM_MODEL = "qwen/qwen3.8-27b"
+RAG_FALLBACK_LLM_MODEL = "openai/gpt-oss-120b"
